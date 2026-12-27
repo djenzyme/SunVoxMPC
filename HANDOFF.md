@@ -69,5 +69,4 @@ Downloads, all pinned:
 
 ## Later
 - MPC One: try `LOFI=1` with the demos that struggle, and perhaps make it the default there; `no_scopes` and `no_levels` in `sunvox_config.ini` save a little more. One card used in both MPCs shares `home/`.
-- The tile (`launcher/button.png`) was supplied by the user and looks like SunVox's logo. The user chose to publish with it (27 Dec): already used on their Raspberry Pi build. Whether Alexander Zolotov was asked is not recorded.
 - Q-Links as MIDI controllers (they need the panel handshake to be relative; now only logged). Gen 1 lights.
