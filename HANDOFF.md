@@ -2,7 +2,7 @@
 
 The unmodified SunVox 2.1.4d (freeware) as an MPC 3.11 launcher, for 64-bit and first-generation 32-bit MPCs.
 
-Repository: https://github.com/djenzyme/SunVoxMPC (branch `main`).
+Repository: https://github.com/djenzyme/SunVoxMPC (branch `main`, public). Release: https://github.com/djenzyme/SunVoxMPC/releases/tag/v1.0.
 
 ## Status at a glance
 
@@ -13,7 +13,7 @@ Repository: https://github.com/djenzyme/SunVoxMPC (branch `main`).
 | Live III: WAV recorder | WORKING (user, v0.4) |
 | MPC One (first generation) | WORKING "within limits" (user, v0.4): some demos are too much for the CPU; not a screen problem |
 | `LOFI=1` on the MPC One | Not tried; off by default, the user's choice for now |
-| v1.0 | Same program files as v0.4 (byte for byte). Changed: manual, texts, first-generation MPCs no longer always write logs |
+| v1.0 | RELEASED 27 Dec. Same program files as v0.4 (byte for byte). Changed: manual, texts, first-generation MPCs no longer always write logs |
 | Sampling from the inputs, MIDI clock, USB mouse and computer keyboard, other models | Not confirmed. Force not supported |
 
 | File | What it does |
@@ -49,7 +49,25 @@ refreshed every 5 s. Checked against the raw output with ALSA's `file` plug-in: 
 - `midi_kbd` holds the ALSA port name only. SIGTERM saves the session (`SunVox/.sunvox_prev_session.sunvox`), and `auto_session_restore 1` loads it.
 - `: > file` in a script ends sh when the redirection fails; use `touch`.
 
+## GitHub Actions (27 Dec)
+
+| File | What it does |
+| --- | --- |
+| `.github/workflows/build.yml` | Every push to `main` builds and checks the package (kept as the artifact `SunVox-MPC`). Only a push that changes `VERSION` to a version without a release publishes one (v0.x: pre-release). A manual run only builds |
+| `ci/build-release.sh <output dir>` | Downloads SunVox and SDL2, runs `build.sh` and `package.sh`, checks the files and makes the zip. `SUNVOX_ZIP` and `PT_ZIP` use local files instead of the downloads |
+
+First run on GitHub: passed, publishing skipped as intended; program files identical to v1.0. **The publishing step itself has not run yet.**
+
+New version, all in one push:
+1. Change `VERSION` (like `v1.1`), the version in the first line of `launcher/README.txt`, and `RELEASE_NOTES.md`.
+2. Run `python3 docs/make_manual.py`. The build stops if the manual or the README is for another version.
+
+Downloads, all pinned:
+- SunVox from https://warmplace.ru/soft/sunvox/sunvox-2.1.4d.zip (SHA-256 in the script). When Alexander Zolotov replaces it with a newer version, the build may fail until `SUNVOX_URL` and
+  `SUNVOX_SHA` are changed; `package.sh` and the texts name 2.1.4d too.
+- SDL 2.32.10 for ARM64 from the ProTrackerMPC v1.0 release: keep that release online. Headers from SDL's tag `release-2.32.10`.
+
 ## Later
 - MPC One: try `LOFI=1` with the demos that struggle, and perhaps make it the default there; `no_scopes` and `no_levels` in `sunvox_config.ini` save a little more. One card used in both MPCs shares `home/`.
-- The tile (`launcher/button.png`) was supplied by the user and looks like SunVox's logo: ask Alexander Zolotov before the repository becomes public.
-- Q-Links as MIDI controllers (they need the panel handshake to be relative; now only logged). Gen 1 lights. GitHub Actions build and release.
+- The tile (`launcher/button.png`) was supplied by the user and looks like SunVox's logo. The user chose to publish with it (27 Dec): already used on their Raspberry Pi build. Whether Alexander Zolotov was asked is not recorded.
+- Q-Links as MIDI controllers (they need the panel handshake to be relative; now only logged). Gen 1 lights.
