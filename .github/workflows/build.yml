@@ -1,0 +1,66 @@
+name: Build SunVox launcher for the MPC
+
+# Every push to main builds and checks the package. A release is published only by a push that changes VERSION
+# to a version that has no release yet (v0.x: pre-release). A manual run only builds.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did this push change VERSION?
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          publish=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --quiet "$BEFORE" "$GITHUB_SHA" -- VERSION || publish=true
+          fi
+          echo "publish=$publish" | tee -a "$GITHUB_OUTPUT"
+      - name: Install build tools
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends clang lld libc6-dev linux-libc-dev poppler-utils file zip unzip
+      - name: Build
+        run: ci/build-release.sh "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SunVox-MPC
+          path: ${{ runner.temp }}/out/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SunVox-MPC
+          path: out
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(tr -d ' \r\n' < VERSION)
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag exists; change VERSION to publish a new one."; exit 0
+          fi
+          case "$tag" in v0.*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "$tag" "out/SunVox-MPC-$tag.zip" --target "$GITHUB_SHA" $pre \
+            --title "SunVox for MPC $tag" --notes-file RELEASE_NOTES.md

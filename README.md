@@ -26,6 +26,11 @@ Needs a Linux PC with clang and lld (no ARM tools), the SDL2 headers, `sunvox-2.
 
 First-generation MPCs use `src/minisdl.c` instead of SDL2.
 
+### Releases
+
+GitHub Actions builds and checks the package on every push to `main` (`ci/build-release.sh`). To publish a new version, change `VERSION`, `RELEASE_NOTES.md` and the
+version in `launcher/README.txt`, run `docs/make_manual.py`, and push it all together. Only a push that changes `VERSION` publishes a release.
+
 ## Licences
 
 SunVox is freeware by Alexander Zolotov and is not in this repository. Our code: MIT (`LICENSE`). `src/scancodes_linux.h` is from SDL (zlib licence).
